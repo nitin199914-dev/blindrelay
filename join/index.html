@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind Relay — join a room</title>
+<meta name="description" content="Your friend invited you to a Blind Relay room.">
+<meta property="og:title" content="Join my Blind Relay room!">
+<meta property="og:description" content="4 players, 1 bean — only one of you can see the track.">
+<style>
+  :root { --ink: #2e1f52; --sunny: #ffd133; --candy: #ff5c94; --bg: #1a1033; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: radial-gradient(circle at 50% 20%, #4a2f8a, var(--bg)); color: #fff;
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 16px; }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  h1 { color: var(--sunny); font-size: 2.2rem; margin: 0 0 4px; letter-spacing: 1px; }
+  p { margin: 8px 0; opacity: .9; }
+  .code { display: inline-block; margin: 18px 0 8px; padding: 12px 22px; border-radius: 999px; background: #fff;
+          color: var(--ink); font-size: 2.4rem; font-weight: 800; letter-spacing: 6px; }
+  button, a.btn { display: block; width: 100%; margin: 12px 0; padding: 16px; border: 0; border-radius: 999px;
+                  font-size: 1.15rem; font-weight: 800; color: #fff; background: var(--candy); text-decoration: none;
+                  box-shadow: 0 5px 0 #a8355f; cursor: pointer; }
+  button.secondary { background: #4d3d80; box-shadow: 0 5px 0 #2e2450; }
+  .steps { text-align: left; background: rgba(255,255,255,.08); border-radius: 16px; padding: 12px 18px; margin-top: 16px; }
+  .steps li { margin: 6px 0; }
+  .hidden { display: none; }
+  #status { color: var(--sunny); min-height: 1.4em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>BLIND RELAY</h1>
+  <p>Your friend invited you to their room!</p>
+  <div class="code" id="code">——</div>
+  <p id="status"></p>
+  <a class="btn hidden" id="open" href="#">OPEN IN THE GAME</a>
+  <button class="secondary" id="copy">COPY CODE</button>
+  <ol class="steps">
+    <li>Open <b>Blind Relay</b>.</li>
+    <li>Tap <b>JOIN ROOM</b>.</li>
+    <li>Tap <b>PASTE</b> (or type the code) and <b>JOIN</b>.</li>
+  </ol>
+</main>
+<script>
+  // The room code arrives as ?code=ABC123 (InviteLink.ShareLink in the game). Letters and digits only.
+  var params = new URLSearchParams(location.search);
+  var code = (params.get("code") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+  var status = document.getElementById("status");
+  document.getElementById("code").textContent = code || "——";
+  if (!code) status.textContent = "This invite has no room code — ask your friend to send it again.";
+
+  // Android: open the game straight into the room (its intent filter takes blindrelay://join/CODE);
+  // if the game is not installed, the browser comes back here with ?missing=1.
+  var android = /android/i.test(navigator.userAgent);
+  if (code && android) {
+    var back = location.origin + location.pathname + "?code=" + code + "&missing=1";
+    var link = "intent://join/" + code + "#Intent;scheme=blindrelay;package=com.nitinsharma.blindrelay;" +
+               "S.browser_fallback_url=" + encodeURIComponent(back) + ";end";
+    var open = document.getElementById("open");
+    open.href = link;
+    open.classList.remove("hidden");
+    if (params.get("missing") === "1") status.textContent = "Blind Relay isn't on this phone yet — it's coming to Google Play soon.";
+  }
+
+  document.getElementById("copy").addEventListener("click", function () {
+    if (!code) return;
+    var done = function () { status.textContent = "Code copied! In the game: JOIN ROOM → PASTE."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, function () { status.textContent = "Copy didn't work — type the code: " + code; });
+    else status.textContent = "Type this code in the game: " + code;
+  });
+</script>
+</body>
+</html>
