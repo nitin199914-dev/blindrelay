@@ -55,7 +55,7 @@
   var android = /android/i.test(navigator.userAgent);
   if (code && android) {
     var back = location.origin + location.pathname + "?code=" + code + "&missing=1";
-    var link = "intent://join/" + code + "#Intent;scheme=blindrelay;package=com.nitinsharma.blindrelay;" +
+    var link = "intent://join/" + code + "#Intent;scheme=blindrelay;package=com.kyzox.blindrelay;" +
                "S.browser_fallback_url=" + encodeURIComponent(back) + ";end";
     var open = document.getElementById("open");
     open.href = link;

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Blind Relay — signing in</title>
+<style>
+  :root { --ink: #2e1f52; --sunny: #ffd133; --candy: #ff5c94; --bg: #1a1033; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: radial-gradient(circle at 50% 20%, #4a2f8a, var(--bg)); color: #fff;
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 16px; }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  h1 { color: var(--sunny); font-size: 2.2rem; margin: 0 0 4px; letter-spacing: 1px; }
+  p { margin: 10px 0; opacity: .9; font-size: 1.1rem; }
+  .spin { width: 48px; height: 48px; margin: 22px auto; border-radius: 50%; border: 6px solid rgba(255,255,255,.2);
+          border-top-color: var(--sunny); animation: s 0.9s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>BLIND RELAY</h1>
+  <div class="spin" id="spin"></div>
+  <p id="msg">Signing you in…</p>
+</main>
+<script>
+  // The PC game's login (Game/Assets/_Project/Scripts/Accounts/DesktopLogin.cs): Google or Facebook send the player
+  // back here with the sign-in in the address (#id_token / #access_token, and the game's "state"). This page only
+  // hands it on to the game waiting on this computer (http://127.0.0.1:PORT) and keeps nothing.
+  var h = new URLSearchParams(location.hash.slice(1));
+  var q = new URLSearchParams(location.search);
+  history.replaceState(null, "", location.pathname); // the token leaves the address bar at once
+  var state = h.get("state") || q.get("state") || "";
+  var parts = state.split(".");
+  var port = parts.length === 3 ? parts[1] : "";
+  var token = h.get("id_token") || h.get("access_token") || "";
+  var error = h.get("error") || q.get("error") || (token ? "" : "cancelled");
+  if (!/^[0-9]{2,5}$/.test(port) || !/^[gf]$/.test(parts[0])) {
+    document.getElementById("spin").style.display = "none";
+    document.getElementById("msg").textContent = "Open this from the Blind Relay game to sign in.";
+  } else {
+    var back = "http://127.0.0.1:" + port + "/done?state=" + encodeURIComponent(state) +
+               (token ? "&token=" + encodeURIComponent(token) : "&error=" + encodeURIComponent(error));
+    location.replace(back);
+  }
+</script>
+</body>
+</html>
